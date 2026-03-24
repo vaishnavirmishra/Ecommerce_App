@@ -1,0 +1,35 @@
+allprojects {
+    repositories {
+        google()        // 🔥 REQUIRED
+        mavenCentral()  // 🔥 REQUIRED
+    }
+}
+
+buildscript {
+    repositories {
+        google()        // 🔥 ADD THIS
+        mavenCentral()  // 🔥 ADD THIS
+    }
+    dependencies {
+        classpath("com.google.gms:google-services:4.4.0") // 🔥 ADD THIS
+    }
+}
+
+val newBuildDir: Directory =
+    rootProject.layout.buildDirectory
+        .dir("../../build")
+        .get()
+rootProject.layout.buildDirectory.value(newBuildDir)
+
+subprojects {
+    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
+}
+
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
+}
